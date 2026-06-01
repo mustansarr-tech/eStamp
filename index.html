@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>eStamp & Challan Generator</title>
+
+  <!-- Link live CSS and assets directly from Punjab portal -->
+  <link rel="stylesheet" href="https://es.punjab-zameen.gov.pk/Content/bootstrap.min.css">
+  <link rel="stylesheet" href="https://es.punjab-zameen.gov.pk/Content/site.css">
+  <link rel="stylesheet" href="https://es.punjab-zameen.gov.pk/Content/css/custom.css">
+
+  <style>
+    .form-value { font-family: monospace; font-size: 15px; background: #f8f9fa; padding: 8px; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <!-- Header styled like Punjab portal -->
+  <div class="header bg-primary text-white p-3">
+    <img src="https://es.punjab-zameen.gov.pk/Content/images/logo.png" alt="Punjab Logo" style="height:50px; margin-right:15px;">
+    <span style="font-size:22px;">Punjab eStamp Citizen Portal</span>
+  </div>
+
+  <div class="container mt-4">
+    <h2 class="text-center">Challan Form View (Offline Generator)</h2>
+
+    <div class="row mb-3">
+      <div class="col-md-3 font-weight-bold">eSTAMP Number:</div>
+      <div class="col-md-6 form-value" id="estamp"></div>
+      <div class="col-md-3"><button class="btn btn-primary" onclick="copyText('estamp')">Copy</button></div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-3 font-weight-bold">PSID:</div>
+      <div class="col-md-6 form-value" id="psid"></div>
+      <div class="col-md-3"><button class="btn btn-primary" onclick="copyText('psid')">Copy</button></div>
+    </div>
+
+    <div class="row mb-3">
+      <div class="col-md-3 font-weight-bold">Challan No:</div>
+      <div class="col-md-6 form-value" id="challan"></div>
+      <div class="col-md-3"><button class="btn btn-primary" onclick="copyText('challan')">Copy</button></div>
+    </div>
+
+    <div class="text-center mt-4">
+      <button class="btn btn-success" onclick="generateAll()">Generate Again</button>
+      <a class="btn btn-info" href="https://es.punjab-zameen.gov.pk/eStampCitizenPortal/ChallanFormView/AddChallanForWhitePaper?name=GenerateChallan&vCount=1204380&agree=true" target="_blank">Live Generate Challan</a>
+      <a class="btn btn-secondary" href="https://es.punjab-zameen.gov.pk/eStampCitizenPortal/Stamp/SearchChallan?name=whitepaper&vCount=1204380" target="_blank">Live Search Challan</a>
+    </div>
+  </div>
+
+  <script>
+    function randomString(length, chars) {
+      let result = '';
+      for (let i = 0; i < length; i++) {
+        result += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return result;
+    }
+
+    function generateEstamp() {
+      return randomString(16, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
+    }
+
+    function generatePsid() {
+      const prefix = "4017";
+      const now = new Date();
+      const dateStr = now.getFullYear().toString() +
+                      String(now.getMonth()+1).padStart(2,'0') +
+                      String(now.getDate()).padStart(2,'0');
+      const randomDigits = randomString(7, '0123456789');
+      return prefix + dateStr + randomDigits;
+    }
+
+    function generateChallan() {
+      const year = new Date().getFullYear().toString();
+      const randomPart = randomString(12, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789');
+      return year + randomPart;
+    }
+
+    function generateAll() {
+      document.getElementById("estamp").textContent = generateEstamp();
+      document.getElementById("psid").textContent = generatePsid();
+      document.getElementById("challan").textContent = generateChallan();
+    }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Copied: " + text);
+      });
+    }
+
+    // Generate once on page load
+    generateAll();
+  </script>
+</body>
+</html>
